@@ -1,0 +1,37 @@
+{
+  "contract": "shyvoting-retirement-v1",
+  "chain_id": "populist-000001",
+  "final_height": 1294435,
+  "app_hash": "fbc3ea7bc7f34ec4dba232656442c7ba9440c5bf24b17fedfdcefa0a7e66c2ff",
+  "polls": [
+    {
+      "poll": {
+        "poll_id": "27C02888-3520-43EB-A2E5-3F187ADE7F64",
+        "poll_hash": "56b47fec0f10c6c9b6cb1a3bb657d5fe2bfb96efeddee189791e58e505093054",
+        "question": "Do you support 27C02888-3520-43EB-A2E5-3F187ADE7F64?",
+        "options": [
+          "yes",
+          "no"
+        ],
+        "voting_method": "plurality",
+        "start_time": 1796134290,
+        "end_time": 253402300799,
+        "status": "pending",
+        "created_at": 1796134287
+      },
+      "counts": {
+        "no": 0,
+        "yes": 0
+      },
+      "ballots": [],
+      "ballot_root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "participant_root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "participant_count": 0,
+      "records_leaf": "0eadcbfcdcd87848613403409d1825c952db0616008b4bdd83c8e7ad01a03d1a"
+    }
+  ],
+  "private_leaf": "d0c11112a40495ed510b36b5351637ef255d86e77edf9c8a39e3c00d08be090b",
+  "kept": "Poll definitions, tallies, every ballot's ID, choices and partition, each poll's ballot root, participant root and count, the per-poll and private-state leaves, and the final app hash.",
+  "dropped": "List 2 identity hashes and each ballot's voter_pub_key_hash. The reconciling authority's identity-to-ballot links are not part of the chain; they are offered to their subjects and then erased.",
+  "verify": "Rebuild the binary tree over records_leaf (polls in this order) then private_leaf, hashing pairs as sha256(\"shyvoting-state-v2:node\\x00\" || left || right) with an odd last node carried up; the root must equal app_hash, and app_hash must match the chain's witnessed checkpoint at final_height. Recompute each ballot_root from the ballots that count (not sealed, not superseded). A records_leaf hashes ballots and voters together, so with the voters dropped it can be checked against app_hash but not re-derived from the ballots alone."
+}
