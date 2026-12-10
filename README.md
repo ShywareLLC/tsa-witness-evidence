@@ -14,7 +14,7 @@ in this repo's own commit history.
 ## What's here
 
 For each `rolling_attestation`/`poll_closed` checkpoint `tsa-witness`
-observes, two files land in `evidence/`:
+observes, two files land in `evidence/<chain ID>/`:
 
 - `<pollID>[-seq<N>|-close>].json` — the canonical payload that was
   timestamped (scoping ID, sequence, L1/L2 Merkle-root commitments, height).
@@ -40,8 +40,8 @@ portability, not a requirement for this evidence to mean anything. See
 ## Verifying an entry yourself
 
 ```go
-payload, _ := os.ReadFile("evidence/some-poll-seq0.json")
-tsrBytes, _ := os.ReadFile("evidence/some-poll-seq0.tsr")
+payload, _ := os.ReadFile("evidence/<chain ID>/some-poll-seq0.json")
+tsrBytes, _ := os.ReadFile("evidence/<chain ID>/some-poll-seq0.tsr")
 ts, _ := timestamp.ParseResponse(tsrBytes)   // github.com/digitorus/timestamp
 wantHash := sha256.Sum256(payload)
 // ts.HashedMessage should equal wantHash; ts.Time is DigiCert's own
