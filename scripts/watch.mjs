@@ -56,7 +56,7 @@ const sha = (parts) => { const h = crypto.createHash("sha256"); parts.forEach((p
 const journalHead = (prev, e) => sha(["shyware-ra-journal-v1", prev, e.seq, e.kind, e.scope, e.submission_id, e.reason || "", e.at]).digest("hex");
 const checkpointMessage = (c) => {
   const lines = Object.keys(c.scopes || {}).sort().map((s) => `${s}:${c.scopes[s].journal}:${c.scopes[s].store}\n`).join("");
-  return sha(["shyware-ra-checkpoint-v1", c.tenant, c.seq, c.head, c.at, lines, (c.mismatches || []).length]).digest();
+  return sha([c.v, c.tenant, c.seq, c.head, c.at, lines, (c.mismatches || []).length, ...(c.v === "shyware-ra-checkpoint-v2" ? [c.archived_seq] : [])]).digest();
 };
 function latestRA(dir) {
   if (!fs.existsSync(dir)) return null;
@@ -90,8 +90,10 @@ for (const r of RAS) {
     }
   }
   if (ok && head !== c.head) problems.push(`${r.name}: checkpoint head isn't the journal's`);
+  // Locked archive (S3 Object Lock, COMPLIANCE): what was witnessed must already be locked.
+  if (c.v === "shyware-ra-checkpoint-v2" && w && c.archived_seq < w.seq) problems.push(`${r.name}: locked archive holds seq ${c.archived_seq}, witnessed ${w.seq}`);
   if ((c.mismatches || []).length) problems.push(`${r.name}: store and journal differ in ${c.mismatches.map((m) => m.scope).join(", ")} (purge or forged rows)`);
-  console.log(`${r.name}: journal seq ${c.seq}${w ? `, witnessed ${w.seq}` : ", none witnessed yet"}; ${Object.keys(c.scopes || {}).length} scope(s), ${(c.mismatches || []).length} mismatch(es)`);
+  console.log(`${r.name}: journal seq ${c.seq}, archived ${c.archived_seq ?? "n/a"}${w ? `, witnessed ${w.seq}` : ", none witnessed yet"}; ${Object.keys(c.scopes || {}).length} scope(s), ${(c.mismatches || []).length} mismatch(es)`);
 }
 
 const alerts = CHAINS.flatMap((c) => fs.existsSync(c.dir) ? fs.readdirSync(c.dir).filter((f) => f.startsWith("ALERT-")).map((f) => `${c.name}: witness raised ${f}`) : []);
