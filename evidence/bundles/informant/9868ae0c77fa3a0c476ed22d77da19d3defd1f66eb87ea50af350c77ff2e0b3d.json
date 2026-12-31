@@ -1,0 +1,24 @@
+{
+ "v": "shyware-bundle-v1",
+ "site": "informant",
+ "commit": "dd2cbf8fc8a4602abafbfe5385ab76e4041568f9",
+ "built_at": 1798748293,
+ "files": {
+  "/.well-known/apple-app-site-association": "2f847ff279a1b7568af67ee60646213b040b0a0061936df039204a23a68a1fa5",
+  "/.well-known/assetlinks.json": "9ed71ffe05ecdef42d2efe1438ea4d98a6d4fb454a4528506f51ff09947a7d28",
+  "/assets/dhkemPrimitives-C_9PWIGO.js": "f1dd81bd393e59611b4c4d20d7f526d8bb398208e99c6ba52330712e13dba270",
+  "/assets/esm-BaAPAT6i.js": "af6d51b5d950de59b8ac952d3896d6f67564c4f2399f34cff1ab46529c4c3a6f",
+  "/assets/esm-DEzWbvw1.js": "fb8269e8ea22f8b845b66f8850325fe6bc147ba3bfc3c0c134f77ea5ed3fecd8",
+  "/assets/index-D80cd37h.css": "f5b24a9c004fbb30ff1dad2727da16e6058e6a87a78f6959e4a8dbb0629f9000",
+  "/assets/index-DugTmi4G.js": "939db5d840d31769689c1eec49ce7d6d8cba410bfd2e1ed11920269366e56568",
+  "/assets/ml-dsa-CBTcXnGU.js": "9dec0a88099e8922e34465dc42ba89179dd03bc16c62919f1b7de2cb55b8086e",
+  "/assets/ml-kem-D15UYruT.js": "f281fe28dabe88a639e63417e15a727ded25943aa037b2c869a0673b6481a3cf",
+  "/assets/utils-CHIHYpCQ.js": "18c29a3b515f2fb2b2c203112cf99c20078e30b2ec0e73dec8d9b087e2208360",
+  "/index.html": "c098f09c4ca6d224470606a1b287499cac405f5b927632dbe2f102c10442c02a",
+  "/legal/data/index.html": "596e8ca07d9fdb5d88b49c7860a116d0a971be25ef4fe30b4d2dde58127970bc",
+  "/legal/index.html": "2e886e2e2e321b5b8d797f0651a70953e0e9008079eadd6066479531892d9ccc",
+  "/legal/privacy/index.html": "ffaa2e8397ab4f2895d0c9dbb39b828431a4d5b019bc3b498ceb206bb212fdb4",
+  "/legal/terms/index.html": "eb4a22b01fb72c4d31b8a33045ddde3b0eda69956b034a2337291290c34d90ca"
+ },
+ "root": "9868ae0c77fa3a0c476ed22d77da19d3defd1f66eb87ea50af350c77ff2e0b3d"
+}
