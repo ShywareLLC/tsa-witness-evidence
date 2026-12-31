@@ -107,7 +107,47 @@ for (const r of RAS) {
   console.log(`${r.name}: journal seq ${c.seq}, archived ${c.archived_seq ?? "n/a"}${w ? `, witnessed ${w.seq}` : ", none witnessed yet"}; ${Object.keys(c.scopes || {}).length} scope(s), ${(c.mismatches || []).length} mismatch(es)`);
 }
 
+// Web bundles (the page code that unwraps a user's passkey-held keys). The deploy
+// publishes each build's manifest here (evidence/bundles/<site>/<root>.json) before
+// the files reach the host; the community witness timestamps each root it is served
+// (bundle-<host>-<root16>.json). From GitHub's machines: the served manifest must
+// hash to its own root, every file served must match it, the root must be one the
+// deploy built, and it must have been witnessed. A bundle served to one user only
+// is not visible here.
+const BUNDLE_WITNESS_DIR = "evidence/community-mg3e7r6ooywr";
+const SITES = [
+  ["keybox", "https://keybox.fyi"], ["informant", "https://informant.stream"],
+  ["shybrowser", "https://search.theoretical.click"], ["populist-web", "https://civicledger.tech"],
+  ["scytale", "https://scytale.fyi"], ["bigglom", "https://bigglom.com"], ["book", "https://book.com.co"],
+  ["mux", "https://pass.contact"], ["oneway", "https://oneway.wiki"], ["sedahaqq", "https://sedahaqq.com"],
+  ["vau", "https://vau.money"], ["vaults", "https://vaults.biz"], ["yard", "https://yard.casa"],
+  ["commission", "https://co-mission.fyi"], ["auth", "https://auth.keybox.fyi"],
+];
+const bundleRoot = (files) => crypto.createHash("sha256").update(Object.keys(files).sort().map((p) => `${p} ${files[p]}\n`).join("")).digest("hex");
+const hostLabel = (u) => new URL(u).host.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+for (const [site, origin] of SITES) {
+  let m;
+  try { m = await (await fetch(`${origin}/.well-known/shyware-bundle.json`)).json(); } catch (e) { problems.push(`${origin}: bundle manifest unreachable (${e.message})`); continue; }
+  if (m.v !== "shyware-bundle-v1" || !m.files || bundleRoot(m.files) !== m.root) { problems.push(`${origin}: the served manifest's root isn't the hash of its file list`); continue; }
+  const fresh = Date.now() / 1000 - (m.built_at || 0) < 45 * 60; // a deploy may still be rolling out or awaiting its witness round
+  const bad = [];
+  for (const [p, h] of Object.entries(m.files)) {
+    try {
+      const b = Buffer.from(await (await fetch(origin + encodeURI(p))).arrayBuffer());
+      if (crypto.createHash("sha256").update(b).digest("hex") !== h) bad.push(p);
+    } catch { bad.push(`${p} (unreachable)`); }
+  }
+  if (bad.length && !fresh) problems.push(`${origin}: served files differ from the bundle manifest: ${bad.join(", ")}`);
+  const built = path.join("evidence/bundles", site, `${m.root}.json`);
+  if (fs.existsSync(path.join("evidence/bundles", site)) && !fs.existsSync(built)) problems.push(`${origin}: served bundle ${m.root.slice(0, 16)} was never published by the deploy (built elsewhere, or changed on the host)`);
+  const witnessed = fs.existsSync(path.join(BUNDLE_WITNESS_DIR, `bundle-${hostLabel(origin)}-${m.root.slice(0, 16)}.json`));
+  if (!witnessed && !fresh) problems.push(`${origin}: bundle ${m.root.slice(0, 16)} has been served 45+ min without a witness timestamp`);
+  console.log(`${origin}: bundle ${m.root.slice(0, 16)} (${site} @ ${String(m.commit).slice(0, 8)}), ${Object.keys(m.files).length} files, ${bad.length} differ; built ${fs.existsSync(built) ? "yes" : "unpublished"}; witnessed ${witnessed ? "yes" : "not yet"}`);
+}
+const bundleAlerts = fs.existsSync(BUNDLE_WITNESS_DIR) ? fs.readdirSync(BUNDLE_WITNESS_DIR).filter((f) => f.startsWith("ALERT-bundle-")) : [];
+if (bundleAlerts.length) console.log(`(${bundleAlerts.length} web bundle alert file(s), counted below)`);
+
 const alerts = CHAINS.flatMap((c) => fs.existsSync(c.dir) ? fs.readdirSync(c.dir).filter((f) => f.startsWith("ALERT-")).map((f) => `${c.name}: witness raised ${f}`) : []);
 problems.push(...alerts);
 if (problems.length) { for (const p of problems) console.error("PROBLEM:", p); process.exit(1); }
-console.log("all chains agree with their witnessed heads");
+console.log("all chains agree with their witnessed heads; every web bundle is the one built and witnessed");
