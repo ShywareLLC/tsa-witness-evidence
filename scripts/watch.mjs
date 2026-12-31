@@ -8,6 +8,7 @@
 //             too long (the chain stalled, or the witness stopped)
 // Any of these fails the run, so GitHub notifies the repo's owners. Nothing
 // here trusts the operator's own telemetry.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -41,6 +42,58 @@ for (const c of CHAINS) {
   if (served && served.toLowerCase() !== w.block_hash.toLowerCase()) problems.push(`${c.name}: FORK -- height ${w.height} is ${served} now, witnessed ${w.block_hash}`);
   if (c.maxSilenceMin && ageMin > c.maxSilenceMin) problems.push(`${c.name}: no witnessed head for ${ageMin.toFixed(0)} min (chain stalled or witness stopped)`);
 }
+
+// The RA linkage journal (core services/reconcile/journal.go): the relay's
+// signed checkpoint must be at or past the last one the witness timestamped
+// (evidence/<dir>/ra-<tenant>-seq<N>.json), the public journal must replay
+// through that witnessed head to the checkpoint's, the signature must be the
+// RA key first witnessed, and the store must hold what the journal says.
+const RAS = [
+  { name: "Thumbprint RA", dir: "evidence/qqx87qw8zef3", url: "https://admin.thumbprint.us/ra" },
+];
+const SPKI_MLDSA65 = Buffer.from("308207b2300b0609608648016503040312038207a100", "hex");
+const sha = (parts) => { const h = crypto.createHash("sha256"); parts.forEach((p, i) => { if (i) h.update(Buffer.from([0])); h.update(String(p)); }); return h; };
+const journalHead = (prev, e) => sha(["shyware-ra-journal-v1", prev, e.seq, e.kind, e.scope, e.submission_id, e.reason || "", e.at]).digest("hex");
+const checkpointMessage = (c) => {
+  const lines = Object.keys(c.scopes || {}).sort().map((s) => `${s}:${c.scopes[s].journal}:${c.scopes[s].store}\n`).join("");
+  return sha(["shyware-ra-checkpoint-v1", c.tenant, c.seq, c.head, c.at, lines, (c.mismatches || []).length]).digest();
+};
+function latestRA(dir) {
+  if (!fs.existsSync(dir)) return null;
+  const seqs = fs.readdirSync(dir).map((f) => f.match(/^ra-.+-seq(\d+)\.json$/)).filter(Boolean);
+  if (!seqs.length) return null;
+  const best = seqs.sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+  return JSON.parse(fs.readFileSync(path.join(dir, best[0]), "utf8"));
+}
+for (const r of RAS) {
+  let c;
+  try { c = await (await fetch(`${r.url}/checkpoint`)).json(); } catch (e) { problems.push(`${r.name}: checkpoint unreachable (${e.message})`); continue; }
+  const w = latestRA(r.dir);
+  const key = w?.ra_pub_key || c.ra_pub_key;
+  let signed = false;
+  try { signed = crypto.verify(null, checkpointMessage(c), crypto.createPublicKey({ key: Buffer.concat([SPKI_MLDSA65, Buffer.from(key, "hex")]), format: "der", type: "spki" }), Buffer.from(c.sig, "hex")); } catch { signed = false; }
+  if (!signed) problems.push(`${r.name}: checkpoint isn't signed by the RA key ${String(key).slice(0, 16)}...`);
+  if (w && c.seq < w.seq) problems.push(`${r.name}: ROLLBACK -- journal seq ${c.seq} is below witnessed ${w.seq}`);
+  let head = "0".repeat(64), seq = 0, ok = true;
+  const live = new Map();
+  while (ok && seq < c.seq) {
+    const { events } = await (await fetch(`${r.url}/journal?after=${seq}&limit=1000`)).json();
+    if (!events?.length) { problems.push(`${r.name}: journal ends at ${seq}, checkpoint says ${c.seq}`); ok = false; break; }
+    for (const e of events) {
+      const set = live.get(e.scope) || new Set();
+      const valid = e.seq === seq + 1 && e.head === journalHead(head, e) && (e.kind === "add" ? !set.has(e.submission_id) : e.kind === "erase" && set.has(e.submission_id) && e.reason);
+      if (!valid) { problems.push(`${r.name}: journal doesn't replay at seq ${e.seq} (edited or rewritten)`); ok = false; break; }
+      e.kind === "add" ? set.add(e.submission_id) : set.delete(e.submission_id);
+      live.set(e.scope, set);
+      if (w && e.seq === w.seq && e.head !== w.head) { problems.push(`${r.name}: REWRITTEN -- seq ${w.seq} has head ${e.head}, witnessed ${w.head}`); ok = false; break; }
+      head = e.head; seq = e.seq;
+    }
+  }
+  if (ok && head !== c.head) problems.push(`${r.name}: checkpoint head isn't the journal's`);
+  if ((c.mismatches || []).length) problems.push(`${r.name}: store and journal differ in ${c.mismatches.map((m) => m.scope).join(", ")} (purge or forged rows)`);
+  console.log(`${r.name}: journal seq ${c.seq}${w ? `, witnessed ${w.seq}` : ", none witnessed yet"}; ${Object.keys(c.scopes || {}).length} scope(s), ${(c.mismatches || []).length} mismatch(es)`);
+}
+
 const alerts = CHAINS.flatMap((c) => fs.existsSync(c.dir) ? fs.readdirSync(c.dir).filter((f) => f.startsWith("ALERT-")).map((f) => `${c.name}: witness raised ${f}`) : []);
 problems.push(...alerts);
 if (problems.length) { for (const p of problems) console.error("PROBLEM:", p); process.exit(1); }
