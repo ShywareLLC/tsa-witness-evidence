@@ -59,6 +59,8 @@ const RAS = [
   { name: "Yard RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-shylots-yard-voting", url: "https://yard.casa/api/ledger/voting/ra" },
   { name: "Vau RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-vau-money-voting", url: "https://vau.money/api/ledger/voting/ra" },
   { name: "Big Glom RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-bigglom-voting", url: "https://bigglom.com/api/ledger/voting/ra" },
+  { name: "Scytale messenger RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-shychat-chat", url: "https://scytale.fyi/api/messenger/ledger/ra" },
+  { name: "Keybox Mail RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-keybox-mail-mail", url: "https://keybox.fyi/api/mail/ledger/ra" },
 ];
 const SPKI_MLDSA65 = Buffer.from("308207b2300b0609608648016503040312038207a100", "hex");
 const sha = (parts) => { const h = crypto.createHash("sha256"); parts.forEach((p, i) => { if (i) h.update(Buffer.from([0])); h.update(String(p)); }); return h; };
