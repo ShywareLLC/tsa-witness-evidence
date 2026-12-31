@@ -1,0 +1,12 @@
+{
+ "v": "shyware-bundle-v1",
+ "site": "auth",
+ "commit": "dd2cbf8fc8a4602abafbfe5385ab76e4041568f9",
+ "built_at": 1798748294,
+ "files": {
+  "/assets/index-Cc1R3bq8.js": "b56f107f70c23722d0d2b9ce29d349fe2c8a68100ff5fcf5ce8d5f0b182df0e0",
+  "/assets/index-rlQh9VA3.css": "d8268baeb4f5ea0318c5e2a1f08414eedb9bf56255cb81431de0eafafa238b2b",
+  "/index.html": "5e335407cb1589eab9bb0879f9a5a84ef6b24388e958d31570c79e91eb0888dc"
+ },
+ "root": "f67b6cd204349e95064d85235b01dfc9d0ada3861173bcd18a72cd12852f418d"
+}
