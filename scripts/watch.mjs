@@ -48,8 +48,17 @@ for (const c of CHAINS) {
 // (evidence/<dir>/ra-<tenant>-seq<N>.json), the public journal must replay
 // through that witnessed head to the checkpoint's, the signature must be the
 // RA key first witnessed, and the store must hold what the journal says.
+// prefix: the witness's file name for that RA (ra-<tenant>[-<core>]-seq<N>).
 const RAS = [
-  { name: "Thumbprint RA", dir: "evidence/qqx87qw8zef3", url: "https://admin.thumbprint.us/ra" },
+  { name: "Thumbprint RA", dir: "evidence/qqx87qw8zef3", prefix: "ra-thumbprint", url: "https://admin.thumbprint.us/ra" },
+  // Community tenants' RAs (SDK reconcilingAuthority, witnessed by community-tsa-witness).
+  { name: "Keybox RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-keybox-store", url: "https://keybox.fyi/api/ledger/ra" },
+  { name: "Informant RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-informant-stream-store", url: "https://informant.stream/api/ledger/ra" },
+  { name: "Theoretical RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-shybrowser-demo-store", url: "https://search.theoretical.click/api/ledger/ra" },
+  { name: "Book RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-book-com-voting", url: "https://book.com.co/api/ledger/voting/ra" },
+  { name: "Yard RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-shylots-yard-voting", url: "https://yard.casa/api/ledger/voting/ra" },
+  { name: "Vau RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-vau-money-voting", url: "https://vau.money/api/ledger/voting/ra" },
+  { name: "Big Glom RA", dir: "evidence/community-mg3e7r6ooywr", prefix: "ra-bigglom-voting", url: "https://bigglom.com/api/ledger/voting/ra" },
 ];
 const SPKI_MLDSA65 = Buffer.from("308207b2300b0609608648016503040312038207a100", "hex");
 const sha = (parts) => { const h = crypto.createHash("sha256"); parts.forEach((p, i) => { if (i) h.update(Buffer.from([0])); h.update(String(p)); }); return h; };
@@ -58,9 +67,9 @@ const checkpointMessage = (c) => {
   const lines = Object.keys(c.scopes || {}).sort().map((s) => `${s}:${c.scopes[s].journal}:${c.scopes[s].store}\n`).join("");
   return sha([c.v, c.tenant, c.seq, c.head, c.at, lines, (c.mismatches || []).length, ...(c.v === "shyware-ra-checkpoint-v2" ? [c.archived_seq] : [])]).digest();
 };
-function latestRA(dir) {
+function latestRA(dir, prefix) {
   if (!fs.existsSync(dir)) return null;
-  const seqs = fs.readdirSync(dir).map((f) => f.match(/^ra-.+-seq(\d+)\.json$/)).filter(Boolean);
+  const seqs = fs.readdirSync(dir).map((f) => f.startsWith(prefix + "-seq") && f.match(/^ra-.+-seq(\d+)\.json$/)).filter(Boolean);
   if (!seqs.length) return null;
   const best = seqs.sort((a, b) => Number(b[1]) - Number(a[1]))[0];
   return JSON.parse(fs.readFileSync(path.join(dir, best[0]), "utf8"));
@@ -68,7 +77,7 @@ function latestRA(dir) {
 for (const r of RAS) {
   let c;
   try { c = await (await fetch(`${r.url}/checkpoint`)).json(); } catch (e) { problems.push(`${r.name}: checkpoint unreachable (${e.message})`); continue; }
-  const w = latestRA(r.dir);
+  const w = latestRA(r.dir, r.prefix);
   const key = w?.ra_pub_key || c.ra_pub_key;
   let signed = false;
   try { signed = crypto.verify(null, checkpointMessage(c), crypto.createPublicKey({ key: Buffer.concat([SPKI_MLDSA65, Buffer.from(key, "hex")]), format: "der", type: "spki" }), Buffer.from(c.sig, "hex")); } catch { signed = false; }
