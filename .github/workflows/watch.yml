@@ -1,0 +1,34 @@
+name: watch chains
+# The outside watcher (scripts/watch.mjs): rollback, fork and silence checks against the witnessed heads,
+# from GitHub's machines. A failed run notifies the repo's owners. Pending OpenTimestamps proofs are
+# upgraded to their Bitcoin attestations and committed.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: compare chains with their witnessed heads
+        run: node scripts/watch.mjs
+      - name: upgrade OpenTimestamps proofs
+        if: always()
+        run: |
+          pip install -q opentimestamps-client
+          changed=0
+          for f in $(find evidence -name '*.ots' -mmin -100000 | head -200); do
+            before=$(sha256sum "$f" | cut -d' ' -f1)
+            ots upgrade "$f" >/dev/null 2>&1 || true
+            rm -f "$f.bak"
+            [ "$before" != "$(sha256sum "$f" | cut -d' ' -f1)" ] && changed=1
+          done
+          if [ $changed = 1 ]; then
+            git config user.name "chain watcher"; git config user.email "actions@users.noreply.github.com"
+            git add evidence && git commit -qm "OpenTimestamps proofs upgraded to Bitcoin attestations" && git push -q || true
+          fi
