@@ -1,0 +1,11 @@
+{
+ "alert": "ALERT-bundle-search-theoretical-click-served_mismatch-1798746297.json",
+ "url": "https://search.theoretical.click/.well-known/shyware-bundle.json",
+ "detected_at_unix": 1798746297,
+ "when": "2026-12-31 19:44 UTC: the new build of monorepo 5c132447 (Add another passkey) went live while the beacon was still injected",
+ "served_code_differed": true,
+ "cause": "Cloudflare, the sites' ingress, rewrote the HTML on its way to browsers. (1) Web Analytics auto-install injected <script src=\"https://static.cloudflareinsights.com/beacon.min.js\"> into every HTML page requested with Accept: text/html, so a third-party script ran in pages that handle passkey-held keys. (2) Email Obfuscation replaced mailto links and injected a /cdn-cgi email-decode script into the legal pages. The files on the host matched the build; what browsers received did not.",
+ "fix": "Email Obfuscation turned off on all 16 site zones (~17:20 UTC). Web Analytics set to Disable (auto_install true, enabled false) on the 11 product zones (~20:20 UTC). Every static site now sends Cache-Control: no-transform, so Cloudflare serves the built bytes unmodified whatever its settings (Caddy, monorepo af752fda, ~20:05 UTC).",
+ "checked": "Each manifest and every listed file fetched with a browser Accept header and sha256-compared: 15/15 sites match file for file, with no cloudflareinsights script. Outside watcher run 53032594661: every served root has 0 differing files, was published by the deploy (evidence/bundles/<site>/) and was witnessed.",
+ "resolved_by": "the operator (Shyware), 2026-12-31; recorded in the monorepo's OPS.md and DPIA evidence web-bundle-no-transform-beacon-removed-20261231.json"
+}

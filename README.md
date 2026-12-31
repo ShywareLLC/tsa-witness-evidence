@@ -47,3 +47,7 @@ wantHash := sha256.Sum256(payload)
 // ts.HashedMessage should equal wantHash; ts.Time is DigiCert's own
 // independently-signed claim of when that hash existed.
 ```
+
+## Alerts and resolution notes
+
+An `ALERT-*.json` file is permanent. It stops failing the watcher only when a `RESOLVED-<alert file>` note sits beside it. The note must name that alert, say whether the served code differed (`served_code_differed`), and explain the `cause`, the `fix` and how it was `checked`. Notes are written by the operator and sit in this repo's public history, so anyone can read why an alert was cleared and judge it. The watcher prints every resolved alert on each run.

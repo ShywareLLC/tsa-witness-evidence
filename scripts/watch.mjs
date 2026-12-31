@@ -147,7 +147,30 @@ for (const [site, origin] of SITES) {
 const bundleAlerts = fs.existsSync(BUNDLE_WITNESS_DIR) ? fs.readdirSync(BUNDLE_WITNESS_DIR).filter((f) => f.startsWith("ALERT-bundle-")) : [];
 if (bundleAlerts.length) console.log(`(${bundleAlerts.length} web bundle alert file(s), counted below)`);
 
-const alerts = CHAINS.flatMap((c) => fs.existsSync(c.dir) ? fs.readdirSync(c.dir).filter((f) => f.startsWith("ALERT-")).map((f) => `${c.name}: witness raised ${f}`) : []);
+// An alert stays in the evidence for good. It stops failing the run only when a
+// public note beside it, RESOLVED-<alert file>, names that alert and says what
+// caused it, what was done and how that was checked. The note is itself in this
+// repo's history, so a resolution can't be made quietly, and an empty or
+// mismatched note resolves nothing.
+function resolution(dir, f) {
+  const p = path.join(dir, "RESOLVED-" + f);
+  if (!fs.existsSync(p)) return null;
+  try {
+    const n = JSON.parse(fs.readFileSync(p, "utf8"));
+    const ok = n.alert === f && ["cause", "fix", "checked"].every((k) => typeof n[k] === "string" && n[k].trim().length >= 20)
+      && typeof n.served_code_differed === "boolean";
+    return ok ? n : null;
+  } catch { return null; }
+}
+const alerts = [];
+for (const c of CHAINS) {
+  if (!fs.existsSync(c.dir)) continue;
+  for (const f of fs.readdirSync(c.dir).filter((f) => f.startsWith("ALERT-"))) {
+    const n = resolution(c.dir, f);
+    if (n) console.log(`${c.name}: ${f} resolved (${n.served_code_differed ? "served code differed; " : ""}${n.fix.slice(0, 80)})`);
+    else alerts.push(`${c.name}: witness raised ${f}`);
+  }
+}
 problems.push(...alerts);
 if (problems.length) { for (const p of problems) console.error("PROBLEM:", p); process.exit(1); }
 console.log("all chains agree with their witnessed heads; every web bundle is the one built and witnessed");
