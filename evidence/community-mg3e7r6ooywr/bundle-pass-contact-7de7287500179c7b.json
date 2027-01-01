@@ -1,0 +1,15 @@
+{
+ "v": "shyware-bundle-v1",
+ "site": "mux",
+ "commit": "65b8ce95151cb11fb81370962d485d1515367abd",
+ "built_at": 1798770016,
+ "files": {
+  "/assets/index-DbwkNmaB.js": "f8927c6e60b08e429642b1240ddd04752d5d53c9e74c5c6a3fcf7d856434bd4b",
+  "/index.html": "2ed5d3ae949de286fd75432f8c04fd1cac5863be4ea6aca335f722205bcb53a9",
+  "/legal/data/index.html": "596e8ca07d9fdb5d88b49c7860a116d0a971be25ef4fe30b4d2dde58127970bc",
+  "/legal/index.html": "8b267cdde0e8885a457a87fd4b5f935aec8fe8194c576a65a7c0a8d6fdbf880f",
+  "/legal/privacy/index.html": "3d754eceec368c85208e7dd36554ac1921f4bd4614f798f03200538b932e42c1",
+  "/legal/terms/index.html": "eb4a22b01fb72c4d31b8a33045ddde3b0eda69956b034a2337291290c34d90ca"
+ },
+ "root": "7de7287500179c7b0882b16d156a2e093ca5f73b91bdcef02daaf2b2c42ccebe"
+}
