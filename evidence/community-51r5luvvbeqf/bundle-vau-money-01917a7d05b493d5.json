@@ -1,0 +1,17 @@
+{
+ "v": "shyware-bundle-v1",
+ "site": "vau",
+ "commit": "acadd635",
+ "built_at": 1798896709,
+ "files": {
+  "/assets/index-BjF3zv_E.js": "ae914c2900e41ad132151982a55a5cadbcb6621d0533b5a1d03a22b2a7d983c2",
+  "/assets/index-CqfHx30O.css": "56f4efab90261cfa0b03830579f16c6edb2cff548de250a2a6398d4ca2555bb8",
+  "/favicon.svg": "2fdf41a01cc6a3c58d32b96bb9cf4342aac4e0da24b407f54623a80e5b1e3d2a",
+  "/index.html": "fc6c8705841791975260b97709147406769ced2a4b05e1c11b32d249507b777e",
+  "/legal/data/index.html": "596e8ca07d9fdb5d88b49c7860a116d0a971be25ef4fe30b4d2dde58127970bc",
+  "/legal/index.html": "43dcb4b3da6c304e93036a750efead30e420696b429c99ce2b7cb3e950cfdb6d",
+  "/legal/privacy/index.html": "56563abd0c787501545ac00fdc63475929d2b627c11cdad507cf577317b71140",
+  "/legal/terms/index.html": "eb4a22b01fb72c4d31b8a33045ddde3b0eda69956b034a2337291290c34d90ca"
+ },
+ "root": "01917a7d05b493d53ab61d06487928f43059b5676b4f931b7636b6dec9e5ca97"
+}
