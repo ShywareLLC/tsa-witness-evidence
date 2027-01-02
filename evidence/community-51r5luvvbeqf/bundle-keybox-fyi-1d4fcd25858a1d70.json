@@ -1,0 +1,18 @@
+{
+ "v": "shyware-bundle-v1",
+ "site": "keybox",
+ "commit": "acadd635",
+ "built_at": 1798896707,
+ "files": {
+  "/.well-known/apple-app-site-association": "e9846e16291d8d059d534cee44bd8eedd436dfe16fcc6c9d29bccfe57678f0ef",
+  "/.well-known/assetlinks.json": "a5f291a8fda4f7438abf91b6a4c25b748354e22bf51f72f34c2a3f6b3a84c947",
+  "/assets/index-CpFxeia5.css": "0fd00dac44656081341ac4e766e89ebb3ec82b04d5a27e7b722414edf50177e0",
+  "/assets/index-D2tvwJTs.js": "ec6849f72378395ba3c7f1e64f1768448f66f93087fb3ab0f081e3071dd9f3ae",
+  "/index.html": "e954a0dc9f68d36924c660bec908cd3fe22a5eb7ee4bdaa92abdc85284c25b03",
+  "/legal/data/index.html": "596e8ca07d9fdb5d88b49c7860a116d0a971be25ef4fe30b4d2dde58127970bc",
+  "/legal/index.html": "ff267b4eb1f01a3ea2212fabbd3f8665f5814b1d7825fdb04c402d9d66fcd484",
+  "/legal/privacy/index.html": "52a24ff675f85da68d8c1c248a18738317902d671009cc4df295549db9cf91d3",
+  "/legal/terms/index.html": "eb4a22b01fb72c4d31b8a33045ddde3b0eda69956b034a2337291290c34d90ca"
+ },
+ "root": "1d4fcd25858a1d70405a117e64e08531e3c6954a95dc699a6ae480cf3d42b331"
+}
